@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A3R · Agentic Affordance Reasoning | AAAI 2027</title>
+  <meta name="description" content="How can an agent find the right part of a 3D scene to interact with? A3R combines geometric and semantic evidence in 3D Gaussian scenes.">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="assets/results.js"></script>
+  <script defer src="site.js"></script>
+</head>
+<body id="top">
+<header><nav>
+  <a class="brand" href="#top"><svg viewBox="0 0 36 36" width="32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6"><ellipse cx="18" cy="18" rx="16" ry="7" transform="rotate(-35 18 18)"/><ellipse cx="18" cy="18" rx="16" ry="7" transform="rotate(35 18 18)"/></g><circle cx="18" cy="18" r="3"/></svg>A3R</a>
+  <a href="#method">Method</a><a href="#results">Results</a><a href="#citation">BibTeX</a>
+  <a class="repo" href="https://github.com/dili-code/A3R">GitHub ↗</a>
+</nav></header>
+<main>
+  <div class="hero">
+    <div class="eyebrow">AAAI 2027 &nbsp; / &nbsp; Main Track</div>
+    <h1><span>A3R:</span> Agentic Affordance Reasoning via Cross-Dimensional Evidence in 3D Gaussian Scenes</h1>
+    <div class="authors">
+      <span>Di Li<sup>1</sup></span> <span>Jie Feng<sup>1</sup></span> <span>Guanbin Li<sup>2,5</sup></span>
+      <span>Junpeng Zhang<sup>1,*</sup></span> <span>Ronghua Shang<sup>1</sup></span>
+      <span>Yuhui Zheng<sup>4</sup></span> <span>Chenhong Sui<sup>3</sup></span>
+      <span>Weisheng Dong<sup>1</sup></span> <span>Guangming Shi<sup>1</sup></span>
+    </div>
+    <div class="aff"><sup>1</sup>Xidian University　 <sup>2</sup>Sun Yat-sen University　 <sup>3</sup>Yantai University<br>
+      <sup>4</sup>Nanjing University of Posts and Telecommunications　 <sup>5</sup>Shenzhen Loop Area Institute
+      <br>* Corresponding author: <a href="mailto:junpengzhang@xidian.edu.cn">Junpeng Zhang</a>
+    </div>
+  </div>
+  <section class="demo" aria-label="Kettle example">
+    <div class="question"><div><div class="eyebrow">Language query</div><h2>Where should I grasp the kettle?</h2></div>
+      <div class="toggle"><button data-mode="both" aria-pressed="true">Compare</button><button data-mode="single" aria-pressed="false">A3R only</button></div>
+    </div>
+    <div class="pair">
+      <figure><img src="assets/naive.webp" width="580" height="269" alt="Heat on both handles and the kettle lid"><figcaption>Equal weighting</figcaption></figure>
+      <figure><img src="assets/a3r.webp" width="699" height="327" alt="Heat concentrated on the kettle handle"><figcaption>A3R with RACE</figcaption></figure>
+    </div>
+    <p>Both objects have handles. Giving every observation equal weight highlights the mug and the kettle lid, too. A3R concentrates the prediction on the kettle handle.</p>
+  </section>
+  <section id="method">
+    <div class="eyebrow">01 &nbsp; / &nbsp; Method</div>
+    <h2>What evidence is still missing?</h2>
+    <p class="intro">A3R starts with a language query and a 3D Gaussian scene. Instead of making a single prediction from fixed views, the agent uses its current belief to choose what to inspect next.</p>
+    <a class="diagram" href="assets/pipeline.webp" aria-label="Open full-size method diagram"><img src="assets/pipeline.webp" width="2450" height="1133" alt="A3R policy selects a workspace or evidence operator. RACE updates the belief and returns it to the agent."></a>
+    <div class="steps">
+      <div><h3>Choose an action</h3><p>The policy uses the workspace, the current prediction and previous actions. GRPO trains it using the accuracy of the final prediction and the cost of the trajectory.</p></div>
+      <div><h3>Inspect the scene</h3><p>Inst3D and Zoom3D narrow the search. Part3D checks geometry, while Part2D uses rendered views to distinguish parts with similar shapes but different functions.</p></div>
+      <div><h3>Update the belief</h3><p>RACE weighs evidence by where it applies and how reliable it is. It treats positive and negative observations separately, so missing evidence need not count against a region.</p></div>
+    </div>
+    <details><summary>Explore the policy and belief updates</summary><div class="pair">
+      <a href="assets/policy.webp"><img loading="lazy" src="assets/policy.webp" alt="Instance, geometry and functional ambiguity call for different actions"></a>
+      <a href="assets/race.webp"><img loading="lazy" src="assets/race.webp" alt="RACE updates for a bed, two chairs and a bottle"></a>
+    </div></details>
+  </section>
+  <section id="results">
+    <div class="eyebrow">02 &nbsp; / &nbsp; Results</div>
+    <h2>Grounding unseen affordances</h2>
+    <p class="intro">On the unseen split of SeqAffordSplat, A3R reaches <strong>27.62 mIoU</strong>, a gain of <strong>9.57 points</strong> over A4-Agent. Select a benchmark and split to compare all six methods.</p>
+    <div class="filters">
+      <div class="toggle" role="group" aria-label="Benchmark"><button data-set="0" aria-pressed="true">SeqAffordSplat</button><button data-set="2" aria-pressed="false">3DAffordSplat</button></div>
+      <div class="toggle" role="group" aria-label="Split"><button data-split="0" aria-pressed="false">Seen</button><button data-split="1" aria-pressed="true">Unseen</button></div>
+    </div>
+    <table>
+      <caption aria-live="polite"></caption>
+      <thead><tr><th scope="col">Method</th><th scope="col">mIoU ↑</th><th scope="col">AUC ↑</th><th scope="col">SIM ↑</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <noscript>Enable JavaScript to view the full results table.</noscript>
+    <p class="note">Higher is better for all three metrics. SeqAffordSplat uses the Single setting with a Seen/Unseen partition following 3DAffordSplat. These scores are not directly comparable with the original sequential setting.</p>
+    <h3>Where do the predictions differ?</h3>
+    <div id="scenes" class="filters" role="group" aria-label="Example scene">
+      <button aria-pressed="true">Vase</button><button aria-pressed="false">Bottle</button><button aria-pressed="false">Bag</button><button aria-pressed="false">Mug</button><button aria-pressed="false">Table</button>
+    </div>
+    <a class="diagram" href="assets/examples.webp" aria-label="Open all qualitative comparisons">
+      <div id="crop"><img src="assets/examples.webp" alt="Vase: scene, ground truth, A3R and three baseline predictions"></div>
+    </a>
+    <p class="note">Red marks the target region. GT denotes ground truth and Ours denotes A3R. Select the image to see all five examples at full size.</p>
+  </section>
+  <section id="citation">
+    <div class="eyebrow">03 &nbsp; / &nbsp; Citation</div>
+    <div class="question"><h2>Cite A3R</h2><button id="copy" aria-live="polite">Copy BibTeX</button></div>
+    <pre><code>@inproceedings{li2027a3r,
+  title = {{A3R}: Agentic Affordance Reasoning via Cross-Dimensional Evidence in {3D} Gaussian Scenes},
+  author = {Li, Di and Feng, Jie and Li, Guanbin and Zhang, Junpeng and Shang, Ronghua and Zheng, Yuhui and Sui, Chenhong and Dong, Weisheng and Shi, Guangming},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year = {2027}
+}</code></pre>
+  </section>
+</main>
+<footer><a href="#top">A3R ↑</a><a href="https://github.com/dili-code/A3R">Project repository ↗</a></footer>
+</body>
+</html>
